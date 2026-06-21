@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin V7</title>
+<style>
+body{font-family:Segoe UI;background:#08111f;color:white;margin:0}
+.side{position:fixed;width:250px;height:100%;background:#111827;padding:20px}
+.main{margin-left:270px;padding:20px}
+.card{background:#111827;padding:20px;border-radius:15px;margin-bottom:20px}
+input,textarea{width:100%;padding:10px;margin:6px 0;background:#1f2937;color:white;border:none;border-radius:8px}
+button{padding:10px 14px;background:#ffd700;border:none;border-radius:8px}
+</style></head>
+<body>
+<div class="side"><h2>🎮 ADMIN V7</h2><p>Panel avanzado</p></div>
+<div class="main">
+<div class="card">
+<input id="title" placeholder="Título">
+<input id="subtitle" placeholder="Subtítulo">
+</div>
+
+<div class="card">
+<input id="name" placeholder="Nombre">
+<input id="category" placeholder="Categoría">
+<input type="file" id="imageFile" accept="image/*">
+<textarea id="description" placeholder="Descripción"></textarea>
+<input id="link" placeholder="Link">
+<button onclick="saveFile()">Guardar Archivo</button>
+</div>
+
+<div class="card">
+<h3>Archivos</h3>
+<div id="list"></div>
+<button onclick="exportData()">Exportar Backup</button>
+<button onclick="saveAll()">Guardar Todo</button>
+</div>
+</div>
+
+<script>
+let data=JSON.parse(localStorage.getItem('daniV7')||'{"title":"THE DANI OFICIAL","subtitle":"V7","files":[]}');
+let edit=-1;
+title.value=data.title; subtitle.value=data.subtitle;
+
+function render(){
+list.innerHTML=(data.files||[]).map((f,i)=>`<div>${f.name} (${f.category||'General'})
+<button onclick="loadFile(${i})">Editar</button>
+<button onclick="delFile(${i})">Eliminar</button></div>`).join('');
+}
+
+function loadFile(i){
+edit=i;
+let f=data.files[i];
+name.value=f.name||''; category.value=f.category||'';
+description.value=f.description||''; link.value=f.link||'';
+}
+
+function delFile(i){data.files.splice(i,1);render();}
+
+function saveFile(){
+const file=imageFile.files[0];
+const done=(img)=>{
+const obj={name:name.value,category:category.value,image:img,description:description.value,link:link.value,downloads:0};
+if(edit>-1) data.files[edit]=obj; else data.files.push(obj);
+edit=-1; render();
+};
+if(file){let r=new FileReader(); r.onload=e=>done(e.target.result); r.readAsDataURL(file);}
+else done('');
+}
+
+function saveAll(){
+data.title=title.value; data.subtitle=subtitle.value;
+localStorage.setItem('daniV7',JSON.stringify(data));
+alert('Guardado');
+}
+
+function exportData(){
+const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='backup_v7.json';
+a.click();
+}
+render();
+</script>
+</body></html>
